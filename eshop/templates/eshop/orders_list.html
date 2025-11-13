@@ -1,0 +1,55 @@
+{% extends 'eshop/product_list.html' %}
+{% load static %}
+
+{% block title %}
+Sipariş Geçmişi
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h1 class="mb-4">Geçmiş Siparişlerim</h1>
+    
+    {% if orders %}
+        {% for order in orders %}
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Sipariş No:</strong> {{ order.id }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Tarih:</strong> {{ order.created|date:"d M Y H:i" }}
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <strong>Toplam Tutar:</strong> ${{ order.paid_amount|floatformat:2 }}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5>Sipariş Edilen Ürünler:</h5>
+                <ul class="list-group list-group-flush">
+                    {% for item in order.items.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ item.product.name }}
+                        <span class="badge bg-secondary rounded-pill">{{ item.quantity }} adet @ ${{ item.price|floatformat:2 }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card-footer text-muted">
+                Adres: {{ order.address }} | Müşteri: {{ order.full_name }} ({{ order.email }})
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            Henüz bir siparişiniz bulunmamaktadır.
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'cart_detail' %}" class="btn btn-secondary">Sepete Geri Dön</a>
+    </div>
+
+</div>
+{% endblock %}
